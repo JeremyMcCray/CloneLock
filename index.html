@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mid Duel — 1v1 lane</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --amber: #ffa53a; --teal: #2fd6c4; --team: #ffa53a; --ink: #e9edf5; --dim: #8d95a8; --panel: rgba(10, 13, 22, 0.9); --line: rgba(255, 255, 255, 0.12); --warn: #ff6a5a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05070c; color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hidden { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* ---------- screens ---------- */
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(ellipse at center, rgba(8, 10, 18, 0.55), rgba(4, 5, 10, 0.92)); z-index: 20; padding: 20px; text-align: center; }
+  h1 { margin: 0; font-size: 58px; letter-spacing: 10px; font-weight: 800; }
+  h1 span:first-child { color: var(--amber); } h1 span:last-child { color: var(--teal); }
+  .tag { color: var(--dim); letter-spacing: 3px; text-transform: uppercase; font-size: 13px; margin-bottom: 14px; }
+  .btn { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 6px; padding: 12px 26px; font-size: 16px; letter-spacing: 1px;
+    transition: background 0.12s, border-color 0.12s, transform 0.06s; }
+  .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn.primary { background: var(--amber); color: #1a1205; border-color: transparent; font-weight: 700; }
+  .btn.primary:hover:not(:disabled) { background: #ffbb66; }
+  .btn.on { background: var(--teal); color: #04201c; border-color: transparent; font-weight: 700; }
+  .btn.small { padding: 6px 14px; font-size: 13px; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  input[type=text] { font: inherit; color: var(--ink); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; outline: none; user-select: text; -webkit-user-select: text; }
+  input[type=text]:focus { border-color: var(--teal); }
+  #join-code { width: 150px; text-align: center; text-transform: uppercase; letter-spacing: 6px; font-size: 18px; }
+  #lobby-msg { min-height: 22px; color: var(--dim); }
+  #host-box { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  #room-code { font-size: 64px; letter-spacing: 16px; font-weight: 800; color: var(--amber); padding-left: 16px; user-select: text; -webkit-user-select: text; }
+  #invite-link { width: min(520px, 80vw); font-size: 13px; }
+  .help { color: var(--dim); font-size: 12px; max-width: 640px; line-height: 1.6; }
+  .help b { color: var(--ink); font-weight: 600; }
+
+  /* hero select */
+  #select { justify-content: flex-start; overflow: auto; padding-top: 4vh; }
+  #select-team { font-size: 15px; letter-spacing: 3px; font-weight: 700; }
+  #hero-cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .hero-card { --mine: var(--amber); --theirs: var(--teal); width: 286px; text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 16px;
+    display: flex; flex-direction: column; gap: 6px; position: relative; }
+  .hero-card:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.45); }
+  .hero-card.mine { border-color: var(--mine); box-shadow: 0 0 22px -6px var(--mine); }
+  .hero-card.theirs::after { content: "OPPONENT"; position: absolute; top: 10px; right: 10px; font-size: 10px; letter-spacing: 2px; color: var(--theirs); border: 1px solid var(--theirs); border-radius: 3px; padding: 2px 6px; }
+  .hero-card:disabled { cursor: default; }
+  .hc-name { font-size: 26px; font-weight: 800; letter-spacing: 2px; }
+  .hc-role { color: var(--dim); text-transform: uppercase; letter-spacing: 3px; font-size: 11px; }
+  .hc-stats, .hc-gun { font-size: 13px; }
+  .hc-blurb { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+  .hc-abs { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+  .hc-abs span { color: var(--dim); }
+  .hc-abs li.ult b { color: #ffd36b; }
+  #select-status { color: var(--dim); min-height: 20px; }
+
+  #countdown { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 180px; font-weight: 800; z-index: 15; pointer-events: none;
+    text-shadow: 0 0 40px rgba(0, 0, 0, 0.9); color: #fff; }
+
+  /* end screen */
+  #end-title { font-size: 84px; letter-spacing: 14px; font-weight: 800; margin: 0; }
+  #end-title.win { color: #ffd36b; text-shadow: 0 0 40px rgba(255, 190, 80, 0.5); }
+  #end-title.lose { color: var(--warn); }
+  #end-reason { color: var(--dim); letter-spacing: 2px; text-transform: uppercase; font-size: 13px; }
+  table { border-collapse: collapse; }
+  #end-stats td, #end-stats th { padding: 7px 22px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; }
+  #end-stats td:first-child { text-align: left; color: var(--dim); }
+  #end-status { min-height: 20px; color: var(--teal); }
+
+  /* pause menu + shop share the panel look */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  #menu .panel { display: flex; flex-direction: column; gap: 12px; min-width: 420px; }
+  #menu h2 { margin: 0 0 4px; letter-spacing: 6px; }
+  #controls { display: grid; grid-template-columns: auto auto; gap: 4px 18px; text-align: left; font-size: 13px; color: var(--dim); margin: 6px 0; }
+  #controls b { color: var(--ink); font-weight: 600; }
+
+  #shop { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(900px, 94vw); max-height: 92vh; overflow: auto; z-index: 18;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .shop-head { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+  .shop-title { font-size: 22px; font-weight: 800; letter-spacing: 6px; flex: 1; }
+  .shop-souls { color: #ffd36b; font-weight: 700; font-size: 18px; }
+  .shop-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .shop-cat { text-transform: uppercase; letter-spacing: 3px; font-size: 12px; color: var(--dim); margin: 6px 0; }
+  .cat-weapon { --c: #ff9d4a; } .cat-vitality { --c: #6fe07d; } .cat-spirit { --c: #b48cff; }
+  .shop-col .shop-cat { color: var(--c); }
+  .shop-item { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; width: 100%; text-align: left; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+    border-left: 3px solid var(--c); border-radius: 5px; padding: 9px 10px; margin-bottom: 8px; }
+  .shop-item:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+  .si-tier { grid-row: span 2; align-self: center; font-weight: 800; color: var(--c); }
+  .si-name { font-weight: 700; } .si-desc { grid-column: 2; font-size: 11px; color: var(--dim); }
+  .si-cost { grid-row: 1 / span 2; grid-column: 3; align-self: center; color: #ffd36b; font-weight: 700; }
+  .shop-item.poor .si-cost { color: var(--warn); } .shop-item.poor { opacity: 0.65; }
+  .shop-item.owned { opacity: 0.4; cursor: default; } .shop-item.owned .si-cost::after { content: " ✓"; }
+  .shop-inv { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+  .inv-slot { height: 46px; border: 1px dashed var(--line); border-radius: 5px; background: rgba(255, 255, 255, 0.03); font-size: 10px; padding: 2px; overflow: hidden; }
+  .inv-slot.full { border: 1px solid var(--c); background: rgba(255, 255, 255, 0.08); }
+  .inv-slot.full:hover { background: rgba(255, 90, 80, 0.25); }
+  .shop-note { color: var(--dim); font-size: 12px; margin-top: 10px; min-height: 16px; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+  #top { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; align-items: flex-start; }
+  .gbar { width: 250px; }
+  .gbar .label { font-size: 10px; letter-spacing: 2px; display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .gbar .track { height: 10px; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  .gbar .fill { height: 100%; transform-origin: left center; }
+  #g0 .fill { background: var(--amber); } #g0 .label { color: var(--amber); }
+  #g1 .fill { background: var(--teal); transform-origin: right center; } #g1 .label { color: var(--teal); flex-direction: row-reverse; }
+  .gbar.immune .track { border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 0 8px rgba(255, 255, 255, 0.35); }
+  .gbar.immune .label span:last-child::after { content: " · IMMUNE"; opacity: 0.8; }
+  #mid { text-align: center; min-width: 200px; }
+  #score { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  #clock { font-size: 14px; color: var(--dim); } #wave { font-size: 12px; color: var(--dim); }
+  #ping { position: absolute; top: 10px; right: 14px; font-size: 12px; color: var(--dim); }
+
+  #cross { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  #cross::before, #cross::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
+  #cross::before { width: 2px; height: 2px; left: -1px; top: -1px; }
+  #cross::after { width: 22px; height: 22px; left: -11px; top: -11px; background: none; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 50%; }
+  #hitmark { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; opacity: 0; transform: rotate(45deg); }
+  #hitmark::before, #hitmark::after { content: ""; position: absolute; background: #fff; }
+  #hitmark::before { left: 12px; top: 0; width: 2px; height: 26px; } #hitmark::after { top: 12px; left: 0; height: 2px; width: 26px; }
+  #hitmark.show { opacity: 1; } #hitmark.head::before, #hitmark.head::after { background: #ffd23c; }
+  #stamina { position: absolute; left: 50%; top: calc(50% + 30px); transform: translateX(-50%); display: flex; gap: 4px; }
+  .pip { width: 26px; height: 5px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 2px; overflow: hidden; }
+  .pip-fill { height: 100%; background: #9aa3b5; transform-origin: left center; } .pip-fill.full { background: #f3f6ff; }
+  #status { position: absolute; left: 50%; top: calc(50% + 44px); transform: translateX(-50%); font-size: 12px; letter-spacing: 2px; color: #ffd36b; white-space: nowrap; }
+
+  #bl { position: absolute; left: 22px; bottom: 20px; width: 330px; }
+  #souls-row { font-size: 20px; font-weight: 800; color: #ffd36b; margin-bottom: 6px; }
+  #souls-row small { font-size: 11px; color: var(--dim); letter-spacing: 2px; font-weight: 400; margin-left: 6px; }
+  #hp { position: relative; height: 24px; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  #hp-fill { height: 100%; background: linear-gradient(#58e07a, #2fae55); transform-origin: left center; }
+  #hp-fill.low { background: linear-gradient(#ff7a6a, #d6382c); }
+  #hp-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  #br { position: absolute; right: 26px; bottom: 20px; text-align: right; }
+  #ammo { font-size: 44px; font-weight: 800; line-height: 1; } #ammo-sub { font-size: 14px; color: var(--dim); }
+
+  #bc { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #abilities { display: flex; gap: 8px; }
+  .ab { position: relative; width: 58px; height: 58px; border: 2px solid var(--team); border-radius: 8px; background: rgba(10, 13, 22, 0.75); overflow: hidden; }
+  .ab-icon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--team); }
+  .ab-sweep { position: absolute; inset: 0; }
+  .ab-cd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; }
+  .ab-key { position: absolute; left: 4px; top: 2px; font-size: 10px; color: var(--dim); }
+  .ab-name { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 8px; text-align: center; letter-spacing: 0.5px; color: var(--dim); white-space: nowrap; }
+  .ab.locked { border-color: rgba(255, 255, 255, 0.2); } .ab.locked .ab-icon { opacity: 0.25; }
+  .ab.can-unlock { border-color: #ffd36b; animation: pulse 0.9s infinite alternate; }
+  .ab:last-child { border-radius: 50%; } .ab:last-child .ab-name { bottom: 6px; }
+  @keyframes pulse { from { box-shadow: 0 0 0 rgba(255, 211, 107, 0); } to { box-shadow: 0 0 14px rgba(255, 211, 107, 0.9); } }
+  #unlock-hint { font-size: 12px; color: #ffd36b; letter-spacing: 1px; }
+
+  #announce { position: absolute; left: 0; right: 0; top: 20%; text-align: center; font-size: 40px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; }
+  #announce.pop { animation: pop 0.25s ease-out; }
+  @keyframes pop { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  #note { position: absolute; left: 0; right: 0; bottom: 24%; text-align: center; font-size: 15px; color: var(--ink); }
+  #respawn { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 30px; font-weight: 700; color: var(--warn); }
+  #vignette { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(180, 10, 10, 0.75) 100%); transition: opacity 0.2s; }
+  #hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(255, 40, 30, 0.6) 100%); }
+  #floaters { position: absolute; left: 0; top: 0; }
+  .floater { position: absolute; left: 0; top: 0; display: none; font-weight: 800; font-size: 17px; white-space: nowrap; will-change: transform; }
+  .floater.crit { color: #ffd23c; font-size: 23px; } .floater.soul { color: #ffd36b; font-size: 15px; } .floater.immune { color: #b6bccb; font-size: 13px; letter-spacing: 2px; }
+  #board { position: absolute; left: 50%; top: 28%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; }
+  #board td, #board th { padding: 6px 14px; font-size: 14px; text-align: center; } #board th { color: var(--dim); font-weight: 400; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+
+  #overlay { position: fixed; left: 50%; top: 62%; transform: translateX(-50%); z-index: 30; pointer-events: none; background: rgba(5, 7, 12, 0.85); border: 1px solid var(--line);
+    border-radius: 6px; padding: 12px 26px; font-size: 18px; letter-spacing: 2px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- in-match HUD -->
+<div id="hud" class="hidden">
+  <div id="vignette"></div><div id="hurt"></div>
+  <div id="floaters"></div>
+  <div id="top">
+    <div class="gbar" id="g0"><div class="label"><span>AMBER GUARDIAN</span><span id="g0-text">5500</span></div><div class="track"><div class="fill" id="g0-fill"></div></div></div>
+    <div id="mid"><div id="score">0 - 0, first to 2</div><div id="clock">0:00</div><div id="wave">Next wave 0:10</div></div>
+    <div class="gbar" id="g1"><div class="label"><span>TEAL GUARDIAN</span><span id="g1-text">5500</span></div><div class="track"><div class="fill" id="g1-fill"></div></div></div>
+  </div>
+  <div id="ping">0 ms</div>
+  <div id="cross"></div><div id="hitmark"></div>
+  <div id="stamina"></div><div id="status"></div>
+  <div id="announce"></div><div id="respawn" class="hidden"></div><div id="note"></div>
+  <div id="bl"><div id="souls-row"><span id="souls">0</span><small>SOULS</small></div><div id="hp"><div id="hp-fill"></div><div id="hp-text"></div></div></div>
+  <div id="bc"><div id="unlock-hint" class="hidden">Ability point ready — press 1, 2 or 3 to unlock</div><div id="abilities"></div></div>
+  <div id="br"><div id="ammo">0</div><div id="ammo-sub"></div></div>
+  <div id="board" class="hidden"></div>
+</div>
+
+<div id="shop" class="hidden"></div>
+
+<!-- lobby -->
+<div id="lobby" class="screen">
+  <h1><span>MID</span> <span>DUEL</span></h1>
+  <div class="tag">Online 1v1 lane · first to 2 kills or the Guardian</div>
+  <div id="lobby-buttons" class="row">
+    <button class="btn primary" id="btn-create">Create match</button>
+    <span style="color:var(--dim)">or</span>
+    <input type="text" id="join-code" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false">
+    <button class="btn" id="btn-join">Join match</button>
+  </div>
+  <div id="host-box" class="hidden">
+    <div id="room-code">·····</div>
+    <div id="host-extra" class="row">
+      <input type="text" id="invite-link" readonly>
+      <button class="btn small" id="btn-copy">Copy invite link</button>
+    </div>
+    <button class="btn small" id="btn-cancel">Cancel</button>
+  </div>
+  <div id="lobby-msg"></div>
+  <div class="help">
+    <b>WASD</b> move · <b>Mouse</b> aim · <b>LMB</b> fire · <b>R</b> reload · <b>Space</b> jump / double jump / zipline (hold) · <b>Shift</b> dash ·
+    <b>Ctrl</b> or <b>C</b> crouch / slide · <b>Q</b> melee (hold for heavy) · <b>F</b> parry · <b>1-4</b> abilities · <b>B</b> shop · <b>Tab</b> scoreboard · <b>Esc</b> menu
+  </div>
+</div>
+
+<!-- hero select -->
+<div id="select" class="screen hidden">
+  <div id="select-team"></div>
+  <div class="tag">Pick your hero · mirror picks allowed</div>
+  <div id="hero-cards"></div>
+  <div class="row"><button class="btn primary" id="btn-ready">Ready</button><button class="btn small" id="btn-select-leave">Leave</button></div>
+  <div id="select-status"></div>
+</div>
+
+<div id="countdown" class="hidden"></div>
+
+<!-- end screen -->
+<div id="end" class="screen hidden">
+  <h1 id="end-title"></h1>
+  <div id="end-reason"></div>
+  <table id="end-stats"></table>
+  <div class="row"><button class="btn primary" id="btn-rematch">Rematch</button><button class="btn small" id="btn-end-leave">Leave</button></div>
+  <div id="end-status"></div>
+</div>
+
+<!-- Esc menu (the match keeps running) -->
+<div id="menu" class="screen hidden">
+  <div class="panel">
+    <h2>MENU</h2>
+    <div class="tag" style="margin:0">The match is still running</div>
+    <div id="controls">
+      <b>WASD</b><span>Move</span><b>Space</b><span>Jump, double jump, hold near your zipline to ride</span><b>Shift</b><span>Dash (jump late in a dash for a dash-jump)</span>
+      <b>Ctrl / C</b><span>Crouch, slide on slopes or out of a dash</span><b>LMB / R</b><span>Fire / reload</span><b>Q</b><span>Melee, hold for heavy</span>
+      <b>F</b><span>Parry</span><b>1-4</b><span>Abilities (press to unlock when a point is ready)</span><b>B</b><span>Shop, on your spawn platform</span><b>Tab</b><span>Scoreboard</span>
+    </div>
+    <button class="btn primary" id="btn-resume">Resume</button>
+    <button class="btn small" id="btn-leave">Leave match</button>
+  </div>
+</div>
+
+<div id="overlay" class="hidden"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
