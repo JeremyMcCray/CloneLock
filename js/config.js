@@ -31,9 +31,9 @@ export const CONFIG = {
   // ---------------------------------------------------------------- rendering
   gfx: {
     maxPixelRatio: 1.25, antialias: true, fov: 74, near: 0.1, far: 700,
-    sky: 0x0a0e1a, fogDensity: 0.0105,
-    hemiSky: 0x6f86c8, hemiGround: 0x2a2a38, hemiIntensity: 2.1,
-    moonColor: 0x9fb4ff, moonIntensity: 0.9,
+    sky: 0x18233f, fogDensity: 0.006,
+    hemiSky: 0x8fa3dc, hemiGround: 0x4c4a5e, hemiIntensity: 4.4,
+    moonColor: 0xaebfff, moonIntensity: 2.4,
     lampColor: 0xffb46a, lampIntensity: 130, lampDistance: 26,
     baseLightIntensity: 110, baseLightDistance: 32,
     starCount: 350, particlePool: 480, bulletPool: 96, floaterPool: 30,
@@ -46,7 +46,7 @@ export const CONFIG = {
 
   keys: {
     fwd: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-    jump: ['Space'], dash: ['ShiftLeft', 'ShiftRight'], crouch: ['ControlLeft', 'ControlRight', 'KeyC'],
+    jump: ['Space', 'Backspace'], dash: ['ShiftLeft', 'ShiftRight'], crouch: ['ControlLeft', 'ControlRight', 'KeyC'],
     melee: ['KeyQ'], parry: ['KeyF'], reload: ['KeyR'],
     ab1: ['Digit1'], ab2: ['Digit2'], ab3: ['Digit3'], ab4: ['Digit4'],
     shop: ['KeyB'], board: ['Tab'], menu: ['Escape'],
@@ -115,7 +115,7 @@ export const CONFIG = {
       name: 'Ferro', role: 'Bruiser', blurb: 'Slow, heavy and very hard to move off the lane.',
       hp: 850, speed: 6.5,
       look: { body: 0x6c6f7a, dark: 0x2b2d36, w: 1.3, gunLen: 0.8, gunThick: 0.2, head: 'helm' },
-      gun: { name: 'Auto-cannon', damage: 34, rate: 3.5, mag: 14, reload: 2.8, falloff: [15, 40], speed: 230, range: 110, spread: 0.012, recoil: 0.012 },
+      gun: { name: 'Auto-cannon', damage: 34, rate: 3.5, mag: 14, reload: 2.8, falloff: [15, 40], speed: 230, range: 110, spread: 0.012 },
       abilities: [
         { name: 'Quake', icon: '≋', type: 'area', cd: 12, radius: 6, damage: 80, slow: 0.35, slowDur: 2,
           desc: 'Ground slam: 80 damage in 6 m and a 35% slow for 2 s.' },
@@ -132,7 +132,7 @@ export const CONFIG = {
       name: 'Lumen', role: 'Marksman', blurb: 'Fragile long-range rifle with a devastating charged beam.',
       hp: 600, speed: 7,
       look: { body: 0xd9d4c4, dark: 0x3a3f58, w: 0.95, gunLen: 1.15, gunThick: 0.1, head: 'visor' },
-      gun: { name: 'Semi-auto rifle', damage: 48, rate: 2.2, mag: 10, reload: 2.4, falloff: [30, 70], speed: 300, range: 140, spread: 0.003, recoil: 0.018 },
+      gun: { name: 'Semi-auto rifle', damage: 48, rate: 2.2, mag: 10, reload: 2.4, falloff: [30, 70], speed: 300, range: 140, spread: 0.003 },
       abilities: [
         { name: 'Lance', icon: '➤', type: 'projectile', cd: 9, damage: 100, range: 40, speed: 110, radius: 0.5, pierce: true,
           desc: 'Piercing line skillshot: 100 damage out to 40 m.' },
@@ -149,7 +149,7 @@ export const CONFIG = {
       name: 'Vesper', role: 'Skirmisher', blurb: 'Fast close-range duelist who wins with movement.',
       hp: 650, speed: 7.5,
       look: { body: 0x4a3d66, dark: 0x1d1a2b, w: 1.0, gunLen: 0.5, gunThick: 0.12, head: 'hood' },
-      gun: { name: 'SMG', damage: 13, rate: 11, mag: 32, reload: 2.0, falloff: [15, 40], speed: 220, range: 100, spread: 0.02, recoil: 0.006 },
+      gun: { name: 'SMG', damage: 13, rate: 11, mag: 32, reload: 2.0, falloff: [15, 40], speed: 220, range: 100, spread: 0.02 },
       abilities: [
         { name: 'Fan of Knives', icon: '⟁', type: 'projectile', cd: 8, damage: 22, range: 12, speed: 55, radius: 0.3, count: 5, spread: 0.7,
           desc: 'Five blades in a cone, 22 damage each, 12 m.' },

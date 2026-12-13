@@ -498,7 +498,6 @@ export class LocalHero {
     this.shots.push(r3(dx), r3(dy), r3(dz));
     const rate = this.stats.rate * (this.rateBuffT > 0 ? 1 + this.rateBuff : 1);
     this.fireCd += 1 / rate;
-    this.pitch = clamp(this.pitch + gun.recoil, -CONFIG.camera.pitchLimit, CONFIG.camera.pitchLimit);
     this.flashT = 0.05;
     c.sfx('shot_' + this.heroId);
     if (this.ammo <= 0) this.startReload();
